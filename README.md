@@ -6,21 +6,27 @@ The kit is a set of skills for Claude Code and Codex that research, plan, edit, 
 
 The first conversation sets the kit up for you. It checks your Mac, learns your brand, your voice, your audience and the creators you want to learn from, and ends with a short test clip in your colours. Everything it learns about you lives in your own folder, `me/`, which kit updates never touch.
 
+### See it in a talk
+
+I demoed the whole system at a Claude community event in October 2026: research in Cowork, then a raw take edited in Claude Code. The slides are online, with both demo recordings: [Building relationships and trust at scale](https://claude.ai/artifact/CDrEfMsbDZcJV2d8zSCEYL). The talk shows my own setup, which does more than this kit (see [Not included](#not-included)).
+
+[![Four slides from the talk: the title, the eight-stage content loop, the research flow from inputs to a report, and the edit flow from a raw take to a Reel, with feedback written back into the skill.](docs/media/talk-slides.jpg)](https://claude.ai/artifact/CDrEfMsbDZcJV2d8zSCEYL)
+
 ## What's included
 
 Version 1 has five parts (onboarding, research, the UI story and mini me video styles, and posting through Zernio), plus feedback and updates.
 
-| Part | You say | You get |
-| --- | --- | --- |
-| Onboarding | "set me up" | your brand, voice, audience, watch list and character files, a checked Mac, and a test clip in your brand |
-| Research | "run my research", then "give me hooks for number 2" | a report on what is working for the creators you watch, with each video scored against that creator's usual engagement and a ranked list of ideas, then hook options for the idea you pick |
-| UI story | "plan the video for number 2", then "here's my raw take, edit it" | talking points and a film guide in your voice, then the finished Reel made from your take |
-| Mini me | "make number 3 a mini me video" | a narration in your voice, the voice-over, and a finished faceless Reel |
-| Posting through Zernio | "post it everywhere tomorrow at 6pm" | a caption for each platform to approve, then the Reel scheduled on Instagram, TikTok, YouTube Shorts, Facebook, LinkedIn and X |
-| Feedback | "the captions are too long, fix that going forward" | the fix, plus a rule in your rules file that every later video follows |
-| Update | "update the kit" | the latest kit files, with your own files left alone |
+| Part | You say | You get | Skills |
+| --- | --- | --- | --- |
+| Onboarding | "set me up" | your brand, voice, audience, watch list and character files, a checked Mac, and a test clip in your brand | [`onboard`](.claude/skills/onboard/SKILL.md), which hands over to [`voice`](.claude/skills/voice/SKILL.md) and [`character`](.claude/skills/character/SKILL.md) |
+| Research | "run my research", then "give me hooks for number 2" | a report on what is working for the creators you watch, with each video scored against that creator's usual engagement and a ranked list of ideas, then hook options for the idea you pick | [`research`](.claude/skills/research/SKILL.md) |
+| UI story | "plan the video for number 2", then "here's my raw take, edit it" | talking points and a film guide in your voice, then the finished Reel made from your take | [`ui-story`](.claude/skills/ui-story/SKILL.md), then [`review`](.claude/skills/review/SKILL.md) |
+| Mini me | "make number 3 a mini me video" | a narration in your voice, the voice-over, and a finished faceless Reel | [`mini-me`](.claude/skills/mini-me/SKILL.md), then [`review`](.claude/skills/review/SKILL.md) |
+| Posting through Zernio | "post it everywhere tomorrow at 6pm" | a caption for each platform to approve, then the Reel scheduled on Instagram, TikTok, YouTube Shorts, Facebook, LinkedIn and X | [`post`](.claude/skills/post/SKILL.md) |
+| Feedback | "the captions are too long, fix that going forward" | the fix, plus a rule in your rules file that every later video follows | each skill's Feedback step, and [`learnings`](.claude/skills/learnings/SKILL.md) to see or undo a rule |
+| Update | "update the kit" | the latest kit files, with your own files left alone | [`update-kit`](.claude/skills/update-kit/SKILL.md) |
 
-Both video styles run quality checks and a visual review before a Reel counts as done. "What's next" tells you the next step for the video you are working on. Without a Zernio key, every Reel still ends with the MP4 and one file with each platform's caption, ready to post by hand.
+Both video styles run quality checks and a visual review before a Reel counts as done. "What's next" tells you the next step for the video you are working on, through [`next`](.claude/skills/next/SKILL.md). Every script and caption also goes through [`humanizer`](.claude/skills/humanizer/SKILL.md), a third party's skill that strips the tells of AI writing. Without a Zernio key, every Reel still ends with the MP4 and one file with each platform's caption, ready to post by hand.
 
 ### UI story
 
@@ -29,6 +35,16 @@ UI story is for talking-head Reels. You film yourself talking, and the edit puts
 ![The three UI story layouts. Split puts real footage and graphics on a grid above you, with your head breaking out of a rounded frame at the bottom. Canvas is the grid alone, for a diagram or a list. Face is you full screen, with punch-ins.](docs/media/ui-story-layouts.svg)
 
 A new visual lands about every two seconds, the captions light up word by word in your fonts, and motion graphics come in your accent colour. The Reel closes on your call to action and plays at 1.15x speed. The kit ships no music, so a bed plays under the Reel only once you add tracks you have the right to use.
+
+Three of my own Reels in this style, made with the setup the kit grew out of. Each loop opens the whole Reel on YouTube.
+
+<table>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=I2mmYlfbocs"><img src="docs/media/ui-story-example-1.gif" width="240" alt="A UI story open: little attack bots swarm an app as a motion graphic, a proof card says one stolen API key, then the product card with its GitHub stars, above the speaker in a rounded frame."></a></td>
+<td><a href="https://www.youtube.com/watch?v=is3rnAOH2gc"><img src="docs/media/ui-story-example-2.gif" width="240" alt="A UI story open: two developers' cards with GitHub star counters climbing, then a list of skills filling in, above the speaker."></a></td>
+<td><a href="https://www.youtube.com/watch?v=o0Tz761yW34"><img src="docs/media/ui-story-example-3.gif" width="240" alt="A UI story open about this kit: a chat window fans out into icons for each step, then this repository's card marked 100% free, above the speaker."></a></td>
+</tr>
+</table>
 
 ### Mini me
 
