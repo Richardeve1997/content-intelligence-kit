@@ -10,9 +10,9 @@ Want it set up with you, or customised for your business? I do that as consultin
 
 ### See it in a talk
 
-I demoed the whole system at a Claude community event in October 2026: research in Cowork, then a raw take edited in Claude Code. The slides are online, with both demo recordings: [Building relationships and trust at scale](https://claude.ai/artifact/CDrEfMsbDZcJV2d8zSCEYL). The talk shows my own setup, which does more than this kit (see [Not included](#not-included)).
+I demoed the whole system at a Claude community event in October 2026: research in Cowork, then a raw take edited in Claude Code. I've updated the slides since, and you can click through them online, with both demo recordings: [Building relationships and trust at scale](https://theaotp.com/talk/). The talk shows my own setup, which does more than this kit (see [Not included](#not-included)).
 
-[![Four slides from the talk: the title, the eight-stage content loop, the research flow from inputs to a report, and the edit flow from a raw take to a Reel, with feedback written back into the skill.](docs/media/talk-slides.jpg)](https://claude.ai/artifact/CDrEfMsbDZcJV2d8zSCEYL)
+[![Four slides from the talk: the title, the eight-stage content loop, the research flow from inputs to a report, and the edit flow from a raw take to a Reel, with feedback written back into the skill.](docs/media/talk-slides.jpg)](https://theaotp.com/talk/)
 
 ## What's included
 
