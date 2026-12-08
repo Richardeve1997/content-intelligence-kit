@@ -22,7 +22,12 @@ Optional keys:
   "emphasis": [[t0, t1, z, fy, ease], ...]   face zooms on the OUTPUT timeline (layout.py writes them).
       A punch-in eases in over `ease` seconds (default 0.35, cubic ease-out) to z, holds, and cuts back
       at t1. An ease longer than 1 s becomes a slow push: a sine ease from 1.00 to z across the window.
+      An ease of 0 is a hold: z from the first frame of the window to the last, with any punch-in or push
+      added on top of it. layout.py writes one for each face window of a take filmed off centre.
       fy is the row of the take held still, as a fraction of its height (0.385, about the eyes, by default).
+      A window holds the frames from t0 up to t1 and not the frame at t1, which belongs to the next layout.
+  "cx": 480                  the column of the creator's head in the 1080 px base (measure_crowns.py finds it).
+      Every zoom closes in on that column instead of the middle. A frame with no zoom stays as it was filmed.
       Keep zooms out of split windows: the matte is cut from the plain base, so a zoom there would make
       the head cut-out slip.
 
@@ -62,22 +67,44 @@ def ramp():
 
 
 def _ease(t0, ease):
-    """0 to 1 progress for a window starting at t0: a cubic ease-out over `ease` s (a punch-in), or a sine
-    ease-in-out when ease is over 1 s (a slow push)."""
-    x = f"min((on/60-{t0:.3f})/{ease:.3f}\\,1)"
+    """0 to 1 progress for a window starting at t0: a cubic ease-out over `ease` s (a punch-in), a sine
+    ease-in-out when ease is over 1 s (a slow push), or 1 all the way when ease is 0 (a hold)."""
+    if ease < 0.01:
+        return "1"
+    x = f"max(0\\,min((on/60-{t0:.3f})/{ease:.3f}\\,1))"
     if ease > 1.0:
         return f"(1-cos(PI*{x}))/2"
     return f"(1-pow(1-{x}\\,3))"
 
 
-def emphasis_zoompan(base_zoom, windows, hold=1.0):
-    """zoompan whose zoom is the push-in (a function of `on`) times the eased zoom windows (segment seconds).
-    The face row stays put; below `hold` (the push-in's end zoom) the frame stays anchored at the top."""
-    terms = "+".join(
-        f"between(on/60\\,{w[0]:.3f}\\,{w[1]:.3f})*({w[2] - 1:.4f})*{_ease(w[0], w[4])}" for w in windows)
-    row = windows[0][3]
-    return (f"zoompan=z='({base_zoom})*(1+{terms})':d=1:x='iw/2-(iw/zoom/2)'"
-            f":y='max(0\\,{row:.4f}*ih*(1-{hold}/zoom))':s=1080x1920:fps=60")
+def _inside(window):
+    """1 on the frames of a window, from its start up to its end and not the frame at its end. Both edges sit half
+    a frame early, as in composite_v2.py, so a frame time never lands on one."""
+    early = 0.5 / 60
+    return f"gte(on/60\\,{window[0] - early:.4f})*lt(on/60\\,{window[1] - early:.4f})"
+
+
+def emphasis_zoompan(base_zoom, windows, cx=540.0):
+    """zoompan for one segment: the push-in (a function of `on`) times the zoom windows (segment seconds).
+
+    A frame in no window is exactly the frame the plain base has, because the head matte is cut from that one. The
+    picture inside a hold is the push-in's frame closed in on the head's column and the face row. A punch-in or a
+    slow push starts from there and keeps its own row of the take still."""
+    holds = [w for w in windows if w[4] < 0.01]
+    moves = [w for w in windows if w[4] >= 0.01]
+    term = lambda w: f"{_inside(w)}*({w[2] - 1:.4f})*{_ease(w[0], w[4])}"
+    ramp_z = f"({base_zoom})"
+    hold = "(1" + "".join("+" + term(w) for w in holds) + ")"
+    move = "".join("+" + term(w) for w in moves)
+    left = f"(iw/2-iw/(2*{ramp_z}))"  # where the push-in's own frame starts, which is where an unzoomed frame stays
+    x = f"max({left}\\,min({left}+iw/{ramp_z}-iw/zoom\\,{cx / 1080:.5f}*iw-iw/zoom/2))"
+    row = f"{FACE_ROW:.4f}"
+    for w in reversed(moves):
+        row = f"if({_inside(w)}\\,{w[3]:.4f}\\,{row})"
+    held_row = holds[0][3] if holds else FACE_ROW
+    held_top = f"({held_row:.4f}*ih*(1-1/{hold}))"
+    y = f"max(0\\,({row})*ih-(({row})*ih-{held_top})*{ramp_z}*{hold}/zoom)"
+    return f"zoompan=z='{ramp_z}*({hold}{move})':d=1:x='{x}':y='{y}':s=1080x1920:fps=60"
 
 
 def _probe(path):
@@ -138,6 +165,10 @@ def main(argv=None):
         return 1
     pushin = edl.get("pushin", True)
     ramps = set(edl.get("pushin_segments", [0]))
+    cx = float(edl.get("cx", 540))
+    if not 0 < cx < 1080:
+        print(f"The head column cx is {cx:g}; it is a column of the 1080 px base.")
+        return 1
     emph = []
     for e in edl.get("emphasis", []):
         row = float(e[3]) if len(e) > 3 else FACE_ROW
@@ -164,11 +195,14 @@ def main(argv=None):
         local = [(max(0.0, t0 - seg_t0[i]), min(e - s, t1 - seg_t0[i]), z, row, ease)
                  for t0, t1, z, row, ease in emph if t1 > seg_t0[i] and t0 < seg_t0[i] + (e - s)]
         local = [w for w in local if w[1] - w[0] >= 1 / 60]  # a sliver at a join is float noise, not a zoom
+        # ffmpeg can give a segment one frame more than its length: a zoom that lasts to the end takes that one too
+        local = [(w[0], w[1] + 1 if w[1] >= e - s - 0.002 else w[1], *w[2:]) for w in local]
         if local:
             ramped = pushin and i in ramps
-            vf = emphasis_zoompan(RAMP_Z if ramped else "1", local, 1.03 if ramped else 1.0)
+            vf = emphasis_zoompan(RAMP_Z if ramped else "1", local, cx)
             print(f"[cut_base] segment {i}: zooms " + ", ".join(
-                f"{w[0]:.2f}-{w[1]:.2f}s x{w[2]}" + (" slow" if w[4] > 1 else "") for w in local))
+                f"{w[0]:.2f}-{min(w[1], e - s):.2f}s x{w[2]}" + (" slow" if w[4] > 1 else " held" if w[4] < 0.01 else "")
+                for w in local))
         parts.append(f"[{i}:v]setpts=PTS-STARTPTS,fps=60,{prefixes[raw]}{vf},setsar=1[v{i}]")
         fade_at = max(0.0, (e - s) - 0.015)
         parts.append(f"[{i}:a]asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.015,afade=t=out:st={fade_at:.3f}:d=0.015[a{i}]")

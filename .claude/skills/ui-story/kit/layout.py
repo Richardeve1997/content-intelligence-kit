@@ -25,12 +25,14 @@ layout.json (cues are phrases of the BASE transcript, matched like UIS.cue: lowe
 
     python layout.py --layout layout.json --words base.words.json --duration <base seconds> \\
         --out layout.resolved.json [--hf <hf dir>] [--edl-in edl.json --edl-out edl-zoom.json]
-        [--seg-starts seg_starts.json]
+        [--seg-starts seg_starts.json] [--geometry geometry.json]
 
 --seg-starts (from seg_starts.py) moves the zooms from base seconds into the EDL time cut_base.py uses to
 place them (each base segment runs about a frame long, so without it later zooms land late).
 Zooms are allowed only inside face windows: the PIP's head matte is cut from the plain base, so a zoom under
 a split window would make the cut-out slip.
+--geometry (from measure_crowns.py) centres the creator. When they filmed off centre it holds the "face_zoom" found
+there across every face window and passes the head's column on as "cx", so full screen shows them in the middle.
 """
 import argparse
 import json
@@ -97,6 +99,7 @@ def main():
     ap.add_argument("--edl-in")
     ap.add_argument("--edl-out")
     ap.add_argument("--seg-starts", help="seg_starts.py output: moves the zooms into cut_base's EDL time")
+    ap.add_argument("--geometry", help="measure_crowns.py output: centres a creator who filmed off centre")
     a = ap.parse_args()
 
     spec = json.loads(Path(a.layout).read_text())
@@ -171,20 +174,37 @@ def main():
         (lib / "layout.js").write_text("window.UIS_LAYOUT=" + json.dumps(entries) + ";\n")
     if a.edl_in and a.edl_out:
         edl = json.loads(Path(a.edl_in).read_text())
-        out_emph = emph
+        geometry = json.loads(Path(a.geometry).read_text()) if a.geometry else {}
+        face_zoom = float(geometry.get("face_zoom", 1.0))
+        holds = [[w["t0"], w["t1"], face_zoom, FACE_ROW, 0] for w in out_w if w["mode"] == "face"] if face_zoom > 1 else []
+        if "cx" in geometry:
+            edl["cx"] = geometry["cx"]
+        if holds:
+            print(f"centring: the head is at x{geometry['cx']} of 1080, so {len(holds)} face windows hold x{face_zoom:g} on it")
+        out_emph = sorted(holds + emph)
         if a.seg_starts:
             seg = json.loads(Path(a.seg_starts).read_text())
             actual, cum, dur = seg["actual_starts"], seg["edl_starts"], seg["durations"]
-            out_emph = []
-            for z0, z1, zf, row, ease in emph:
+            ends_at = actual[1:] + [D]
+            pieces = []
+            for z0, z1, zf, row, ease in out_emph:
                 i = max(k for k in range(len(actual)) if actual[k] <= z0 + 1e-6)
+                while ease == 0 and z1 > ends_at[i] + 1e-6 and i + 1 < len(actual):  # a hold runs on over the join
+                    pieces.append((i, z0, ends_at[i], zf, row, ease))
+                    z0, i = ends_at[i], i + 1
                 if i + 1 < len(actual) and z1 > actual[i + 1] + 1e-6:
                     warn.append(f"the zoom {z0}-{z1}s crosses the take join at {actual[i + 1]}s; it now ends there")
                     z1 = actual[i + 1]
+                pieces.append((i, z0, z1, zf, row, ease))
+            out_emph = []
+            for i, z0, z1, zf, row, ease in pieces:
                 e0 = round(cum[i] + (z0 - actual[i]), 4)
-                e1 = round(min(cum[i] + dur[i], cum[i] + (z1 - actual[i])), 4)
+                # A base segment can run a frame longer than its keep. A zoom that stops before that last frame stops a
+                # hair inside the keep, so cut_base.py does not take it for one that lasts to the end of the segment.
+                whole = z1 >= ends_at[i] - 0.5 / FPS
+                e1 = round(cum[i] + dur[i] if whole else min(cum[i] + dur[i] - 0.004, cum[i] + (z1 - actual[i])), 4)
                 out_emph.append([e0, e1, zf, row, ease])
-                if abs(e0 - z0) > 1e-3:
+                if ease and abs(e0 - z0) > 1e-3:
                     print(f"  zoom {z0:.3f}s (base) -> {e0:.3f}s (EDL time, segment {i}, drift {z0 - e0:+.3f}s)")
         edl["emphasis"] = out_emph
         Path(a.edl_out).write_text(json.dumps(edl, indent=1))

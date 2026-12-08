@@ -284,6 +284,22 @@ def probe(path: Path) -> MediaInfo:
     )
 
 
+# --- the Mac's voice ----------------------------------------------------------------------------------
+
+SAY_SECONDS = 60.0  # say writes a whole Reel's script to a file in a few seconds, so a minute means it has frozen
+
+
+def say(*args: str) -> subprocess.CompletedProcess:
+    """Run the macOS say command. Now and then it freezes and never ends, so it gets a time limit and a second go."""
+    for _ in range(2):
+        try:
+            return subprocess.run(["say", *args], capture_output=True, text=True, timeout=SAY_SECONDS)
+        except subprocess.TimeoutExpired:
+            continue
+    raise KitError("The Mac's say command froze twice, so there is no scratch voice. Restart the Mac and try again, "
+                   "or record yourself on your phone instead.")
+
+
 # --- command line -----------------------------------------------------------------------------------
 
 

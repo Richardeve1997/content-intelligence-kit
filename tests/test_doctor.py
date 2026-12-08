@@ -892,7 +892,49 @@ def test_the_summary_ignores_keys_that_are_not_set(doctor, fake, capsys):
     assert doctor.main([], probe=fake()) == 0
     out = capsys.readouterr().out.rstrip().splitlines()
     assert out[-1] == "Everything the kit needs is installed."
-    assert out[-3].startswith(FOOTER_START)
+    assert any(line.startswith(FOOTER_START) for line in out)
+
+
+def test_under_the_footer_each_missing_key_has_its_sign_up_page_and_the_referral_note(doctor, fake, capsys):
+    from kit import links
+
+    data = links.load()
+    lines = table_text(doctor, fake(), capsys).splitlines()
+    start = lines.index("Where to get them:")
+    assert lines[start - 1] == "", "the pages are their own block"
+    assert next(i for i, line in enumerate(lines) if line.startswith(FOOTER_START)) < start
+    block = lines[start + 1 : lines.index("", start)]
+    for tool in data["tools"]:
+        assert [line for line in block if tool["sign_up"] in line and tool["name"] in line], tool["name"]
+    assert block[-1] == data["referral_note"]
+
+
+def test_only_the_missing_keys_get_a_page_and_no_referral_note_without_a_referral_link(doctor, fake, capsys):
+    from kit import links
+
+    note = links.load()["referral_note"]
+    probe = fake()
+    probe.texts[".env"] = "APIFY_TOKEN=fake-value-for-tests\nZERNIO_API_KEY=fake-value-for-tests\n"
+    text = table_text(doctor, probe, capsys)
+    assert "elevenlabs.io" in text and "apify" not in text.lower() and "zernio" not in text.lower()
+    assert note not in text
+
+    probe.texts[".env"] = "".join(f"{name}=fake-value-for-tests\n" for name in KEYS)
+    assert "Where to get them" not in table_text(doctor, probe, capsys)
+
+
+def test_a_key_with_no_page_and_a_broken_page_list_stop_nothing(doctor, fake, capsys, monkeypatch):
+    probe = fake()
+    probe.texts[".env.example"] = "SOME_NEW_KEY=\n"
+    assert "Where to get them" not in table_text(doctor, probe, capsys)
+
+    def broken(*args, **kwargs):
+        raise OSError("gone")
+
+    monkeypatch.setattr(doctor.links, "sign_up_lines", broken)
+    text = table_text(doctor, fake(), capsys)
+    assert footer_names(text) == KEYS and "Where to get them" not in text
+    assert text.rstrip().endswith("Everything the kit needs is installed.")
 
 
 def test_an_unknown_option_is_refused_with_usage(doctor, fake, capsys):
@@ -1106,10 +1148,11 @@ def test_the_real_probe_without_an_environment_has_no_report(doctor, tmp_path, m
 # --- what the script is allowed to be ---------------------------------------------------------------------
 
 
-def test_the_script_uses_only_the_standard_library_and_the_telemetry_switches():
-    """It runs on the Mac's own Python before the kit's environment exists. The one kit file it reads is
-    kit/telemetry.py, the switches every HyperFrames call takes, and tests/test_telemetry.py checks that the
-    file uses only the standard library and runs on Python 3.9 too."""
+def test_the_script_uses_only_the_standard_library_the_telemetry_switches_and_the_links():
+    """It runs on the Mac's own Python before the kit's environment exists. It reads two kit files:
+    kit/telemetry.py, the switches every HyperFrames call takes, and kit/links.py, the sign-up pages.
+    tests/test_telemetry.py and tests/test_links.py check that both use only the standard library and run on
+    Python 3.9 too."""
     tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
     imported, from_kit = set(), set()
     for node in ast.walk(tree):
@@ -1121,12 +1164,13 @@ def test_the_script_uses_only_the_standard_library_and_the_telemetry_switches():
                 from_kit |= {alias.name for alias in node.names}
     outside = {name for name in imported if name not in sys.stdlib_module_names}
     assert outside == {"kit"}, f"not standard library: {outside - {'kit'}}"
-    assert from_kit == {"telemetry"}, "the telemetry switches are the one thing it takes from the kit"
+    assert from_kit == {"telemetry", "links"}, "it takes nothing else from the kit"
 
 
 def fresh_clone(folder: Path) -> Path:
     """The files a fresh clone holds that the script reads, with no environment, node_modules or GSAP."""
-    for name in ("bin/doctor.py", "package.json", ".env.example", "kit/__init__.py", "kit/telemetry.py"):
+    for name in ("bin/doctor.py", "package.json", ".env.example", "kit/__init__.py", "kit/telemetry.py", "kit/links.py",
+                 "kit/links.json"):
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, folder / name)
     return folder / "bin" / "doctor.py"
@@ -1201,7 +1245,7 @@ def test_json_keeps_both_streams_clean_when_the_environment_answers(tmp_path):
     assert isinstance(json.loads(quiet.stdout), list)
     chatty = run()
     assert "Checking the Python tools" in chatty.stderr
-    assert "Optional keys not set: " in chatty.stdout
+    assert "Optional keys not set: " in chatty.stdout and "Where to get them:" in chatty.stdout
 
 
 # --- this Mac -----------------------------------------------------------------------------------------------

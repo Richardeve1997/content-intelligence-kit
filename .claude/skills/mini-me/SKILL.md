@@ -53,7 +53,7 @@ Everything for one video lives in `work/<video>/`:
 
 1. A recording in `work/<video>/take/`: the creator's own voice, recorded on their phone. This is the default and it is free. A light chain cleans it (a high-pass for rumble, gentle noise reduction, a soft compressor). The file is read in place and never changed.
 2. ElevenLabs, when the profile says `voice_over` is `elevenlabs` or `clone` and `ELEVENLABS_API_KEY` is in `.env`. It reads the narration from `script.md`: with `elevenlabs`, in the stock voice the creator picked (saved by name in `me/voice/elevenlabs.json`), or the account's first stock voice by name when they have not picked one; with `clone`, in the copy of the creator's voice saved in the same file. With `clone` and no copy saved yet, it stops and says so instead of using a stock voice.
-3. Otherwise it stops and says what to do. With no key it says exactly: "No ElevenLabs key, so record the voice-over on your phone and drop it in work/<video>/take/" (with the video's name filled in). Pass that on, and carry on when the creator says the file is there.
+3. Otherwise it stops and says what to do. With no key it says exactly: "No ElevenLabs key, so record the voice-over on your phone and drop it in work/<video>/take/" (with the video's name filled in). Pass that on, and carry on when the creator says the file is there. If they would rather have an ElevenLabs voice, `python3 -m kit.links elevenlabs` shows where to sign up and where the key is.
 
 Ask the creator to record in a quiet room, phone held a hand's width from the mouth, reading the narration straight through. A retake of a sentence is fine: tell them to pause, then say the whole sentence again, and cut the bad one out before dropping the file in.
 

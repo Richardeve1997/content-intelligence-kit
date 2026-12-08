@@ -13,7 +13,7 @@ You drive the kit with `uv run python -m kit.post <command>`. A command prints p
 
 1. Read the creator's rules for this skill with `kit.rules.read("post")`. In a shell: `uv run python -m kit.rules read post`. Follow them.
 2. Find the video. Use the name the creator gave. If they gave none, use the newest folder in `work/` that holds a `final.mp4`, and ask when two are close. A folder without a `final.mp4` is not finished. Say so and offer the earlier step (`next` knows which).
-3. See what is connected with `uv run python -m kit.post check`. A platform that is not connected in Zernio is skipped and named in the report, and the kit never posts to it another way. Tell the creator to connect it inside Zernio. If the command says there is no key, say once that the result will be the captions and a file for posting by hand, and carry on.
+3. See what is connected with `uv run python -m kit.post check`. A platform that is not connected in Zernio is skipped and named in the report, and the kit never posts to it another way. Tell the creator to connect it inside Zernio. If the command says there is no key, say once that the result will be the captions and a file for posting by hand, offer to open the sign-up page if they would rather schedule (`python3 -m kit.links open zernio`, the kit author's referral link, so say that too), and carry on.
 4. Get the closing lines and tags. Pick two or three hashtags that fit this video from its idea and script, then run `uv run python -m kit.post lines --tags 'basil windowsill herbs'`, with your own tags. For each platform it prints the closing line to use, the hashtags (the creator's base tags first, then yours) and how many that platform takes.
 5. Write a caption for each platform, following "The captions" below. Draw on `me/voice/VOICE.md`, `me/profile.json` and what the video says (`script.md` or `plan.md` in its folder). Save them to `work/<slug>/captions.json`, one entry for each platform in the profile:
 
@@ -62,7 +62,7 @@ You drive the kit with `uv run python -m kit.post <command>`. A command prints p
 
 ## Without a Zernio key
 
-Once the creator has approved the captions, `schedule` writes `work/<slug>/post/manual.md` and prints one sentence saying so. The file holds each platform's caption exactly as it should be pasted, the YouTube title, the video's path and the day and time to post each one: the time the creator asked for, or their usual time when they gave none. Tell the creator in one sentence that the file is ready. Say that a Zernio key in `.env` lets the kit schedule the posts itself. `uv run python -m kit.post manual <slug>` writes the file without trying to schedule, with each platform's usual time.
+Once the creator has approved the captions, `schedule` writes `work/<slug>/post/manual.md` and prints one sentence saying so. The file holds each platform's caption exactly as it should be pasted, the YouTube title, the video's path and the day and time to post each one: the time the creator asked for, or their usual time when they gave none. Tell the creator in one sentence that the file is ready. Say that a Zernio key in `.env` lets the kit schedule the posts itself, and that `python3 -m kit.links zernio` shows where to get one. `uv run python -m kit.post manual <slug>` writes the file without trying to schedule, with each platform's usual time.
 
 ## Feedback
 

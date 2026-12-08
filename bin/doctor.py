@@ -14,15 +14,16 @@ Each row is {"check": ..., "status": "ok" | "missing" | "warn", "fix": ...}.
            One run outside the sandbox checks those.
 
 Under the table, one line names the optional keys that are not set yet (Apify, an image model,
-ElevenLabs, Zernio). A key that is not set is not a problem, so it is a line and not a row, and
-the JSON holds the rows only. The kit reads its keys from .env alone, so a key counts as set only
+ElevenLabs, Zernio), and the lines after it say where to get each one. A key that is not set is not a
+problem, so it is a line and not a row, and the JSON holds the rows only. The kit reads its keys from .env alone, so a key counts as set only
 when .env sets it. When this shell's environment holds one that .env lacks, one more line says so.
 
 The command exits 0 when no row is missing and 1 otherwise. Rows come in the order the fixes have to
 be made, so working down the table works.
 
-It uses only the Python standard library and one file from the kit, kit/telemetry.py, which holds the
-switches that turn HyperFrames' telemetry off and uses only the standard library too. So the Python that
+It uses only the Python standard library and two files from the kit, which use only the standard library
+too: kit/telemetry.py, with the switches that turn HyperFrames' telemetry off, and kit/links.py, with the
+sign-up pages. So the Python that
 ships with a Mac can run it on a fresh clone, before the kit's own environment exists. Every program
 the check starts gets those switches. Keys are named and never shown: a value is never printed.
 """
@@ -42,8 +43,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # so the import below finds kit/telemetry.py in this copy of the kit
-from kit import telemetry  # noqa: E402
+sys.path.insert(0, str(ROOT))  # so the import below finds the two files in this copy of the kit
+from kit import links, telemetry  # noqa: E402
 
 GIB = 1024 ** 3
 DISK_WARN_GB = 20
@@ -491,7 +492,17 @@ def footer_line(probe: Probe) -> Optional[str]:
         names = elsewhere[0] if len(elsewhere) == 1 else ", ".join(elsewhere[:-1]) + " and " + elsewhere[-1]
         verb = "is" if len(elsewhere) == 1 else "are"
         line += f"\n{names} {verb} set in this shell but not in .env, and the kit uses .env only."
-    return line
+    pages = sign_up_pages(missing)
+    return line + ("\n\n" + pages if pages else "")
+
+
+def sign_up_pages(missing: Sequence[str]) -> str:
+    """Where to get the keys that are not set, with the sentence about referral links when one of them is."""
+    try:
+        lines = links.sign_up_lines(missing)
+    except Exception:  # a page list that cannot be read must never stop the checks
+        return ""
+    return "\n".join(["Where to get them:", *lines]) if lines else ""
 
 
 # --- putting the rows together --------------------------------------------------------------------------------

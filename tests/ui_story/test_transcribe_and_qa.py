@@ -11,7 +11,7 @@ import sys
 import pytest
 from uistory_helpers import ROOT, ffmpeg, needs_say
 
-from kit import qa_captions, transcribe
+from kit import media, qa_captions, transcribe
 from kit.transcribe import Word
 
 SENTENCE = "Plant the basil seeds in a sunny window box before the frost"
@@ -441,7 +441,7 @@ def test_qa_command_line_exits_one_on_a_problem(tmp_path):
 
 def say(text, out):
     aiff = out.with_suffix(".aiff")
-    subprocess.run(["say", "-r", "170", "-o", str(aiff), text], check=True)
+    media.say("-r", "170", "-o", str(aiff), text).check_returncode()
     ffmpeg("-i", aiff, "-ar", "48000", "-ac", "2", out)
     aiff.unlink()
     return out

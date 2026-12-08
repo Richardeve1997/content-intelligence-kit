@@ -35,6 +35,7 @@ README_HEADINGS = [
     "Codex",
     "Updating",
     "Credits",
+    "Work with me",
 ]
 
 # The credit lines are checked by their SHA-256, so the holder's name appears only in LICENSE and README.md.

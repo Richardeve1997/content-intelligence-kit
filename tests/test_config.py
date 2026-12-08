@@ -483,7 +483,8 @@ KEY_NAMES = ("APIFY_TOKEN", "OPENAI_API_KEY", "GEMINI_API_KEY", "ELEVENLABS_API_
 def test_the_kit_knows_its_five_keys_and_they_match_the_example_file():
     assert config.KEYS == KEY_NAMES
     example = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8")
-    assert [line.split("=")[0] for line in example.splitlines() if "=" in line] == list(KEY_NAMES)
+    lines = [line for line in example.splitlines() if "=" in line and not line.startswith("#")]  # a link can hold a =
+    assert [line.split("=")[0] for line in lines] == list(KEY_NAMES)
 
 
 @pytest.mark.parametrize("name", KEY_NAMES)

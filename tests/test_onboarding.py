@@ -434,6 +434,40 @@ def test_finish_fills_in_the_answers_the_creator_may_skip(me):
     assert profile.hashtags.base == ()
 
 
+def test_the_quick_setup_defaults_make_a_finished_profile(me):
+    """Quick setup asks four questions and fills in the rest. Those defaults have to pass finish as they are."""
+    follow = {"type": "follow", "keyword": None, "payload": None, "comment_platforms": []}
+    answers = answers_for(
+        cta=follow,
+        posting_times={},
+        logo=None,
+        fonts={"display": "Inter Tight", "body": "Inter", "mono": "JetBrains Mono"},
+        styles=["ui-story"],
+        voice_over="record",
+        image_provider="manual",
+    )
+    profile = fill(State(), answers).finish()
+
+    assert (profile.cta.type, profile.posting_times, profile.logo) == ("follow", {}, None)
+    assert list(profile.styles) == ["ui-story"]
+    assert State().next_step() == "test_clip", "the clip and the tour are what is left"
+
+
+def test_the_preview_can_show_a_name_that_is_not_saved_yet(me):
+    look = {key: copy.deepcopy(EXAMPLE[key]) for key in ("colours", "fonts")}
+    page = onboarding.preview({**look, "logo": None, "name": "Quick Creator"})[0].read_text(encoding="utf-8")
+    assert "Quick Creator" in page and "Your name" not in page
+    assert "Your name" in onboarding.preview({**look, "logo": None})[0].read_text(encoding="utf-8")
+
+
+def test_the_skill_and_the_guide_both_have_the_quick_setup():
+    skill, guide = read(SKILLS / "onboard" / "SKILL.md"), read(ROOT / "ONBOARDING.md")
+    assert "## Quick setup" in skill and "## Quick setup" in guide
+    for words in ("about 10 minutes", "posting times", "fonts", "logo", "mini me"):
+        assert words in skill, words
+    assert "about 10 minutes" in guide and "about 10 minutes" in read(ROOT / "README.md")
+
+
 def test_finish_ignores_answers_that_are_not_profile_fields(me):
     state = fill(State())
     state.save("watchlist", {"watchlist": {"youtube": ["@example_channel"]}, "zernio_checked": True})
@@ -1829,8 +1863,8 @@ def test_the_skill_and_the_guide_describe_the_one_optional_keys_line_the_doctor_
 
 
 def guide_steps(guide: str) -> dict[int, str]:
-    """Each numbered step of "What happens, step by step": its first line and its indented sub-list."""
-    body = guide.split("## What happens, step by step", 1)[1].split("\n## ", 1)[0]
+    """Each numbered step of "Full setup, step by step": its first line and its indented sub-list."""
+    body = guide.split("## Full setup, step by step", 1)[1].split("\n## ", 1)[0]
     parts = re.split(r"^(\d+)\. ", body, flags=re.M)
     return {int(parts[i]): parts[i + 1] for i in range(1, len(parts), 2)}
 

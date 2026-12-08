@@ -21,7 +21,8 @@ is what lets one render serve all three layouts.
         [--gfx <gfx.webm|snapshot.png>] [--audio <clean.wav>] [--blocks <blocks.json>]
         [--from S --to S] --out <composite.mov | test.mp4 | frame.png>
 
-geometry.json comes from measure_crowns.py. --crown-src Y prints where a crown at source row Y lands in the
+geometry.json comes from measure_crowns.py. Its "cx" (or --cx) is the column of the creator's head, and the PIP is cut
+around that column as far as the frame allows, so someone who filmed off centre sits in the middle. --crown-src Y prints where a crown at source row Y lands in the
 output (split card ink must stay above that minus 35). An output ending in .png renders ONE frame at
 --from, in about two seconds, from a HyperFrames snapshot PNG as --gfx: check a layout that way before
 rendering the graphics. A .mov keeps the sound as PCM, so the finish makes the only lossy delivery encode.
@@ -115,6 +116,7 @@ def main():
     ap.add_argument("--zoom", type=float)
     ap.add_argument("--crop-y", type=int, help="source row at the top of the PIP layer, overhang included")
     ap.add_argument("--overhang", type=int)
+    ap.add_argument("--cx", type=float, help="the column of the base the PIP is centred on (default 540, the middle)")
     ap.add_argument("--matte-blur", type=float, default=0.8)
     ap.add_argument("--no-head", action="store_true", help="keep the creator boxed inside the rounded card")
     ap.add_argument("--grid", type=int, default=90)
@@ -132,6 +134,7 @@ def main():
     radius = int(pick(a.radius, "radius", 56))
     zoom = float(pick(a.zoom, "zoom", 1.0))
     overhang = int(pick(a.overhang, "overhang", 320))
+    cx = float(pick(a.cx, "cx", 540))
     crop_y_wanted = pick(a.crop_y, "crop_y", None)
     if crop_y_wanted is None:
         raise SystemExit("Give --crop-y, or --geometry with the file measure_crowns.py wrote.")
@@ -157,7 +160,8 @@ def main():
     ov = 0 if a.no_head else overhang
     crop_w = int(round(1080 / zoom))
     crop_w -= crop_w % 2
-    crop_x = (1080 - crop_w) // 2
+    crop_x = max(0, min(int(round(cx - crop_w / 2)), 1080 - crop_w))
+    crop_x -= crop_x % 2
     scale = pip_w / crop_w
     scaled_h = pip_h + ov
     crop_h = int(round(scaled_h / scale))

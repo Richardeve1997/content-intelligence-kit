@@ -1,0 +1,65 @@
+{
+  "checked": "2026-12-08",
+  "referral_note": "The Apify and Zernio links are referral links. If you sign up through one, the kit's author may earn a commission, and you pay nothing extra.",
+  "tools": [
+    {
+      "id": "apify",
+      "name": "Apify",
+      "keys": ["APIFY_TOKEN"],
+      "for": "researches Instagram and TikTok creators",
+      "sign_up": "https://www.apify.com?fpr=8tekah",
+      "referral": true,
+      "key_page": "https://console.apify.com/settings/integrations",
+      "key_steps": "In Apify, open Settings, then API & Integrations, and create a new token. It is shown once, so paste it into .env straight away.",
+      "plan": "The free plan is enough to start, and it asks for no card."
+    },
+    {
+      "id": "zernio",
+      "name": "Zernio",
+      "keys": ["ZERNIO_API_KEY"],
+      "for": "schedules posts on six platforms",
+      "sign_up": "https://zernio.link/richard-eve",
+      "referral": true,
+      "key_page": "https://zernio.com/dashboard/api-keys",
+      "key_steps": "In Zernio, connect each platform you post on first. Then open API keys and choose Create API key. It is shown once, so paste it into .env straight away.",
+      "plan": "The first two connected accounts are free and ask for no card. Connecting X needs a card."
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "keys": ["ELEVENLABS_API_KEY"],
+      "for": "reads the mini me voice-over in a stock or cloned voice",
+      "sign_up": "https://elevenlabs.io",
+      "referral": false,
+      "key_page": "https://elevenlabs.io/app/settings/api-keys",
+      "key_steps": "In ElevenLabs, open Settings, then API keys, and create a key.",
+      "plan": "The free plan includes no commercial licence, so the videos you post need a paid plan."
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "keys": ["OPENAI_API_KEY"],
+      "for": "draws the mini me character",
+      "sign_up": "https://platform.openai.com",
+      "referral": false,
+      "key_page": "https://platform.openai.com/api-keys",
+      "key_steps": "On the OpenAI platform, open API keys and create a secret key.",
+      "plan": "The API is billed for each image, apart from a ChatGPT plan."
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "keys": ["GEMINI_API_KEY"],
+      "for": "draws the mini me character",
+      "sign_up": "https://aistudio.google.com",
+      "referral": false,
+      "key_page": "https://aistudio.google.com/apikey",
+      "key_steps": "In Google AI Studio, open Get API key and create a key.",
+      "plan": "Image models are billed for each image."
+    }
+  ],
+  "help": {
+    "offer": "The person who built this kit does consulting: setting it up with you, or customising the pipeline for your business.",
+    "site": "https://theaotp.com"
+  }
+}

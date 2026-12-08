@@ -32,12 +32,15 @@ Everything for one video lives in `work/<video>/`:
 
 1. Save the idea and print the brief: `uv run python .claude/skills/ui-story/kit/plan_brief.py --number 2` (it copies idea 2 of the latest research run to `work/<video>/idea.json` and creates `take/`). For a video that already has `idea.json`, pass its name instead: `plan_brief.py <video>`. The brief holds the idea, the audience, the call to action and its closing line, the creator's rules and their voice model, `me/voice/VOICE.md`.
 2. Write the talking points fresh, in the creator's voice as `VOICE.md` describes it. They are points, not a script: the creator says them in their own words.
-   - The first point is the hook. Say the problem or the result plainly in the first sentence, so a viewer knows the topic in three seconds.
+   - The first point is the hook. Say the problem or the result plainly in the first sentence, and name the subject in its first nine words, so a viewer knows the topic in three seconds. Write the text hook beside it: two to six words for the screen about the same subject. Then write what the first picture shows, which is that subject too.
    - One idea per point, in the order they will be said. Six to ten points fit a 45 to 75 second Reel.
    - Mark the points where something real can be shown (the product, a page, a number with a source). The style needs a real thing to show on most beats.
+   - Give a list promise its count and its things ("three tools", then each tool by name), so each one can be shown when it is said.
    - The last point is the close. Start from the closing line in the brief, which comes from the creator's call to action (`profile.cta`): "Comment KEYWORD and I'll send you ..." for a comment CTA, a follow otherwise. Say it the creator's way.
 3. Write the film guide: the standard notes below, plus anything this video needs (a prop, a screen to show, a second location).
    - Film vertical, in 4K if the phone can, at 30 or 60 fps. Lock the phone on a stand.
+   - Sit in the middle of the frame. The edit corrects a small offset by zooming in, and it has the pixels for that only in 4K.
+   - Lock the exposure and the focus before you start (on an iPhone, press and hold on your face until it says AE/AF Lock), and film everything in one go in the same light. Takes filmed an hour apart rarely match in colour.
    - Turn HDR video off first. On an iPhone: Settings, Camera, Record Video, HDR Video off (if Camera is not in the main list, look under Apps). An HDR take can come out washed out, and the HDR row of the machine check says whether this Mac can fix that.
    - Face a window or a soft light. Avoid a bright window behind you.
    - Frame from the chest up, with a hand's width of room above your head. Your head breaks out of the picture-in-picture, and the cards sit above it.
@@ -69,17 +72,23 @@ When fewer than about half the beats have something real to show, say so. Lean o
 
 | Layout | What it is |
 |---|---|
-| split | The creator's canvas colour with a 2 px grid every 90 px in their accent at 9%. Below it, the rounded, bottom-flush PIP (x 90 to 990, top corners rounded 56, a soft shadow). Their matted head breaks out above the PIP edge (an overhang of about 320 px) and is painted after the graphics, so a card that reaches into that band tucks behind the head. The geometry is solved per take: card ink stays above the predicted crown minus 35 px (`--zone-bottom`). |
+| split | The creator's canvas colour with a 2 px grid every 90 px in their accent at 9%. Below it, the rounded, bottom-flush PIP (x 90 to 990, top corners rounded 56, a soft shadow). Their matted head breaks out above the PIP edge (an overhang of about 320 px) and is painted after the graphics, so a card that reaches into that band tucks behind the head. The geometry is solved per take: the PIP closes in on the head when the creator filmed off centre, and card ink stays above the predicted crown minus 35 px (`--zone-bottom`). |
 | canvas | The grid canvas only. Content sits in x 90 to 990, y 220 to 1480. Use it for diagrams, icon lists and three-step explainers, never for a text card. Fill the zone: a card that leaves a third of it empty reads as unfinished, so scale the card up. |
-| face | The creator full screen, the whole filmed frame. It carries 3 to 5 punch-ins (1.10 to 1.18x, eased in 0.35 s, cut back on a word gap or a layout cut) and 1 to 3 slow pushes (1.00 to about 1.06 over 2 to 5 s), cut from the full-resolution take. Nothing goes over the face; at most a small chip or logo in y 190 to 490. A face run longer than about 5 s carries a chip or a punch-in. |
+| face | The creator full screen, the whole filmed frame. It carries 3 to 5 punch-ins (1.10 to 1.18x, eased in 0.35 s, cut back on a word gap or a layout cut) and 1 to 3 slow pushes (1.00 to about 1.06 over 2 to 5 s), cut from the full-resolution take. The creator sits in the middle of it: when they filmed off centre, every face window holds a small zoom on their head, which `layout.py --geometry` adds. Nothing goes over the face; at most a small chip or logo in y 190 to 490. A face run longer than about 5 s carries a chip or a punch-in. |
 
 Layouts switch with a hard cut on the start of a phrase. Split is the spine. Face is for opinions, reactions, the problem line, the payoff phrase and every re-hook ("but here's the thing"), each with a punch-in. When the creator introduces the subject ("this is the tool that..."), stay in split so they are on screen.
 
 ### The open
 
+The spoken hook, the text hook and the first picture are about one subject. If the creator opens on a spreadsheet, the words on screen name the spreadsheet and the picture is that spreadsheet. A viewer who has to connect two ideas in the first second scrolls past.
+
+The text hook is two to six words and the biggest thing on screen until about 2.5 s. It adds to the spoken line and does not repeat it.
+
+Frame 0 shows the subject's real thing. Never open on a pile or a collage of things, an icon diagram, a logo alone or the creator's face with nothing on it.
+
 The first four seconds make the topic clear with the sound off. Three beats:
 
-1. 0 to about 2.5 s: a motion graphic of the problem or idea of THIS video. Frame 0 is already moving. Almost no text, no logo card. It pictures the hook's own noun (the product's real page, the set of things the hook names) and carries the subject's real mark at its centre.
+1. 0 to about 2.5 s: a motion graphic of the problem or idea of THIS video. Frame 0 is already moving. The text hook is its only text, and it is not a logo card. It pictures the hook's own noun (the product's real page, the set of things the hook names) and carries the subject's real mark at its centre.
 2. About 2.5 to 3 s: one proof card. A real, sourced fact in about seven words or fewer (a loss, a number, a headline), designed rather than recorded, with its source as one small pill. It backs the first claim the creator says. If no fact makes the idea clearer, or the card cannot stay up long enough to read (0.35 s a word plus 0.6 s) before the subject card, skip it and go straight to the subject card.
 3. About 4.5 s: the subject card above the creator. Its logo, its name, one plain-language line, and badges with social proof (stars, users), held long enough to read.
 
@@ -96,9 +105,14 @@ Test it: mute the render and look at frames 0.2, 1, 2, 3, 4 and 5 s (the review'
 - When the words promise a few things to wait for ("two things you need to know"), show the list with the names blurred until each one is said. Never blur a source, a number or the call to action.
 - Several videos or resources show as a carousel, held through the sentence, cutting to face on the payoff.
 - A dense stretch gets a face cut in the middle, then goes back to the graphic a step further on.
+- A chart comes in, then holds still for about 2 s with its claim readable. No push and no drift on a chart. A report or a page the creator's tool made can scroll past quickly, as long as it stops on the part the words are about.
+- Every effect has words under it. No silent beat added for a flourish.
 
 ### Real things on screen
 
+- Show the moment. Before you choose a visual, write a beat list: each claim the creator makes, and what it looks like when that happens. "It answered my customers overnight" is the inbox filling with sent replies at 3am, not a moon icon. Build from that list.
+- "Three tools" or "five prompts" shows the three real tools or the five real prompts, each as its own page or card on its name.
+- A finished cut holds no placeholder: no empty disc, no grey box, no sample name.
 - Show the real thing. For every product, tool or person named, use the highest step you can source: its own demo or launch video; a screen recording made with `record_page.py`; real screenshots; a mockup rebuilt from its real strings and layout. A named product's UI and marks are its own, never a stand-in. Save each file under `build/sources/` and list its URL, date and what it shows in `build/sources/SOURCES.md`. Then copy the clips and images a scene uses into `build/hf/assets/` and point the scene at the copy: HyperFrames only loads files inside the project folder.
 - Screen recordings are for pictures, video and UI flows only: an image, a clip, a panel filling, a click. Never scroll or highlight running text (docs, articles, tables, config files). A text source becomes a designed card instead: a quote card (the sentence, the person's name and role, the company mark), a headline card (headline, outlet, date), a stat card, an icon list, or a logo with a three-step explainer. A recording that needs reading becomes a picture of the outcome it claims.
 - The one exception is a prompt. When the creator says "this prompt" or "paste this", show their real prompt as a tall designed card that scrolls smoothly through that sentence. Its label is the read; the body is texture.
@@ -109,6 +123,20 @@ Test it: mute the render and look at frames 0.2, 1, 2, 3, 4 and 5 s (the review'
 - No grey credit lines and no "illustrative" tags on screen. Credits and notes go in `SOURCES.md`; a stat may keep one readable source pill.
 - When the creator cites their own experience, show it: the real marks of the places they name, with their titles.
 - When the creator quotes someone and a recording of that person exists, play the clip above them in split with its voice about 2 dB under theirs, in step word for word. Show what the recording shows, with a name chip that gives the person's real title.
+
+### Sizes
+
+People watch on a phone at arm's length. In the 1080 px frame:
+
+| Element | Size |
+|---|---|
+| A card or a product window | 860 px wide or more |
+| The number a card is about | 128 to 160 px |
+| Labels and row titles | 48 px or more |
+| Body text | 34 px or more |
+| Anything at all | 26 px or more |
+
+When it does not fit, take words out. Crop a screen recording to the part that matters, and never shrink the creator to a small bubble to make room for a whole screen.
 
 ### Building in sync with the words
 
@@ -126,8 +154,13 @@ Karaoke captions, one line centred at y 1570 in every layout: white type in the 
 
 The last beat shows the creator's call to action, built by `closer.py` from `profile.cta`. A comment CTA types the keyword into a comment box, rings it in the accent and labels it "Comment KEYWORD". A follow CTA shows their profile row and presses Follow. The video is one file for every platform, so a comment CTA shows its keyword everywhere; on platforms where nobody answers comments (the ones not in `cta.comment_platforms`), the post caption for that platform carries a follow line instead. There is no outro card: the Reel ends on the last spoken word, or on a natural sign-off.
 
+### What to cut
+
+Keep every clean line the creator said. Cut retakes, false starts and dead air, and nothing else. Their own experience ("this is why it helps me") is the part viewers trust, so it always stays. If the Reel would be stronger shorter, finish it with every line in, then offer the cut as a choice and name the lines that would go.
+
 ### Sound
 
+- Every word is whole at every cut. Speech models place the end of a word early when it ends softly, so `prep.py` measures the take itself (`check_edges.py`) and stops when a segment would clip one.
 - Tight cuts: every gap between words over 0.22 s is cut to about 0.15 s (`make_blocks.py`), and `check_trims.py` proves no trim cut speech. Never cut a line the next one leans on: read each join back as a cold listener.
 - Hide every take join inside a face window with a layout cut or a punch-in change on the next word, and trim the breath or click in the gap.
 - The finish runs at 1.15x, never faster. A bed plays only once the creator has added licensed tracks to a mood folder in `me/music/`, such as `me/music/calm/`. The kit ships no music and no sound effects, so until then a Reel has no bed. `kit.music.pick()` chooses from those folders, skipping the last track used. The bed sits at `--music-lufs -24` under the voice with `--mix-peak 0.74` and a 0.3 s fade-in; a denser track starts about 6 dB lower (`--music-lufs -30`). The finished Reel lands at -13 LUFS with the true peak at or below -1.5 dBTP.
@@ -141,10 +174,11 @@ K=.claude/skills/ui-story/kit; V=<video>; W=work/$V; B=$W/build
 
 # 1. A first EDL from the raw take, then a clean one
 uv run python $K/prep.py $V --edl
-#    read $B/raw.lines.txt; delete false starts and repeats from $B/edl.json
+#    read $B/raw.lines.txt; delete false starts and repeats from $B/edl.json, and keep every clean line
 
 # 2. The base, the clean voice, the words, the restart check, the matte and the PIP geometry
 uv run python $K/prep.py $V
+#    it stops when a segment clips a word: move that edge, or run check_edges.py with --fix, then run prep again
 #    read $B/restarts.log; when it flags a restart, fix the EDL and run prep again; a repeat the creator meant stays ("much, much")
 uv run python -m kit.media probe $B/base.mp4          # D, the base duration in seconds
 
@@ -153,7 +187,7 @@ uv run python $K/seg_starts.py --base $B/base.mp4 --edl $B/edl.json --out $B/seg
 uv run python $K/scaffold.py $B/hf <D + 2/60>
 uv run python $K/layout.py --layout $B/layout.json --words $B/base.words.json --duration <D> \
   --out $B/layout.resolved.json --hf $B/hf --edl-in $B/edl.json --edl-out $B/edl-zoom.json \
-  --seg-starts $B/seg_starts.json
+  --seg-starts $B/seg_starts.json --geometry $B/geometry.json
 uv run python $K/cut_base.py $W/take/<raw> $B/edl-zoom.json $B/zbase.mp4     # the base with the face zooms
 uv run python $K/measure_crowns.py --matte $B/matte.mp4 --layout $B/layout.resolved.json --out $B/geometry.json
 
@@ -204,7 +238,9 @@ uv run python $K/postcheck.py $V                       # format, loudness, capti
 Notes on the recipe:
 
 - `--describe false` stops the snapshot from sending frames to an outside vision service.
-- Without face zooms, skip the zoomed base: `ship.py` uses `base.mp4` when there is no `zbase.mp4`.
+- Skip the zoomed base only when `layout.py` prints no zoom and no centring line: `ship.py` uses `base.mp4` when there is no `zbase.mp4`.
+- `prep.py` measures where the head sits. When it is more than 10 px off the middle, `geometry.json` gets the head's column (`cx`), a zoom for the PIP and one for the face windows (`face_zoom`). `composite_v2.py` and `layout.py` read them from there. At the limit (1.20, or 1.10 full screen for a take filmed in 1080) a creator far off centre stays a little off, and the script says by how much. `measure_crowns.py --no-centre` leaves them where they filmed.
+- When a Reel is cut from more than one take, put a frame of each side by side before you cut. If one is warmer or brighter, say so and offer to use the takes that match.
 - The geometry in step 3 is measured over the split windows. Put its zone line (`:root{--zone-bottom: Npx}`) in the composition's style block.
 - The `hyperframes lint` in step 5 gives two warnings that come from how the kit builds a Reel, and both are expected: `composition_file_too_large`, because the Reel is one `index.html` with one timeline, and `duplicate_media_discovery_risk` for an `<img>` shown in two scenes, because scenes are plain layers with no start time of their own. Fix every error and any other warning. The same duplicate warning about a `<video>` is real: give each video its own `id` and start.
 - `ship.py` keeps the bed this video already has. The first ship picks one with `kit.music.pick()` (skipping the last track used) and logs it, and the ledger keeps one row per video, so every re-ship sounds the same. Pass `--mood <folder>` to pick from another mood, or `--music none` for no bed.
@@ -219,12 +255,13 @@ Everything is in `.claude/skills/ui-story/kit/`. Run the scripts with `uv run py
 |---|---|
 | `plan_brief.py` | saves the chosen idea and prints the brief for the plan |
 | `closer.py` | the closer's copy, scene and timeline lines, from `profile.cta` |
-| `prep.py` | EDL proposal, base, clean voice, words, restart check, matte and geometry, resumable |
+| `prep.py` | EDL proposal, the word-edge check, base, clean voice, words, restart check, matte and geometry, resumable |
 | `propose_edl.py` | a first EDL from the raw take's words: one keep segment per stretch of speech |
 | `cut_base.py` | the 1080x1920, 60 fps base from the keep segments, with the opening push-in and the face zooms |
+| `check_edges.py` | no keep segment starts or ends in the middle of a word; `--fix` moves the ones that do |
 | `light_voice.py` | the light voice chain: high-pass, gentle compression, -13 LUFS |
 | `check_restarts.py` | finds hidden false starts that whole-take transcription smooths over |
-| `measure_crowns.py` | the crown off the matte, and the PIP geometry for this take |
+| `measure_crowns.py` | the crown and the head's column off the matte, and the PIP geometry for this take |
 | `seg_starts.py` | where each keep segment really starts in the base, so zooms land on time |
 | `layout.py` | `layout.json` into windows, `lib/layout.js` and the face zooms for `cut_base.py` |
 | `scaffold.py` | a HyperFrames project with the creator's tokens and fonts copied in, and GSAP |
@@ -272,9 +309,13 @@ HyperFrames rules for the composition: one `index.html`, a transparent root, `da
 
 ## Before handing over
 
+- [ ] The spoken hook, the text hook and the first picture are about one subject, and the text hook is the biggest thing on screen to about 2.5 s
 - [ ] The open reads on mute: frame 0 moving, the problem graphic, the proof card (or none), the subject card by about 4.5 s
 - [ ] The reading-load table is in `build/sources/`, every visual about six words or fewer and long enough
 - [ ] No screen recording of scrolled or highlighted text; text sources are designed cards
+- [ ] Every claim shows the thing happening, every "N things" line shows the real things, and no placeholder is left
+- [ ] Every clean line the creator said is in the cut
+- [ ] The creator sits in the middle, in the PIP and full screen
 - [ ] Split frames show the rounded PIP with a clean head break-out, no clipped crown, no card ink under the head
 - [ ] Face windows carry the punch-ins and slow pushes, sharp, cutting back on a word gap or a layout cut
 - [ ] Real footage or real UI on the product beats, with an accent chip, ring or cursor on its word

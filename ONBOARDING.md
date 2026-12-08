@@ -1,13 +1,18 @@
 # Setting up the kit
 
-Setup is one conversation with Claude Code or Codex inside this folder. It checks your Mac, asks about you one topic at a time, writes your answers into a folder called `me/`, and ends with a test clip in your own colours. Set aside 30 to 45 minutes. It takes longer when your Mac has to download the Python tools, and longer again if you build the mini me character during setup.
+Setup is one conversation with Claude Code or Codex inside this folder. It checks your Mac, learns about you, writes your answers into a folder called `me/`, and ends with a test clip in your own colours. There are two ways through it, and your agent asks which you want:
+
+- Quick setup takes about 10 minutes of your time. You give one link, such as your website or a profile, and your agent drafts your answers from it for you to correct. Everything else gets a sensible default you can change later.
+- Full setup takes 30 to 45 minutes and asks about one topic at a time.
+
+Both take longer when your Mac has to download the Python tools, and longer again if you build the mini me character during setup.
 
 Progress is saved after every step. You can stop whenever you like, close the window, and say "set me up" later to carry on where you left off.
 
 ## Start
 
 1. Open this folder in Claude Code or Codex.
-2. Say: set me up.
+2. Say: set me up. To go straight to the short version, say: quick setup.
 
 Both agents read the kit's skills from this folder, so the `onboard` skill starts when you say that. If yours does not, paste this as your first message:
 
@@ -22,7 +27,16 @@ Read .claude/skills/onboard/SKILL.md and follow it from step 1.
 - An internet connection for the downloads.
 - Nothing else. It helps to have a website to take your colours from, 3 to 5 photos for the mini me character, and 20 seconds of test footage, and you can skip all three.
 
-## What happens, step by step
+## Quick setup
+
+1. The machine check runs first, as in the full setup. Your agent lists everything it needs to install, asks once, then installs it all in order.
+2. While that downloads, you answer four questions: a link to you (a website, a profile or a channel), the platforms you post on, up to five creators you watch, and how you talk (one of your videos or posts, or three words for it and a few sentences you would say).
+3. Your agent drafts the rest: what your videos are about, who they are for, why people should listen to you, your colours and your voice. It shows you one page, and you say what is wrong.
+4. It makes a UI story test clip in your brand, shows you what to say next, and tells you which folder to open next time.
+
+The defaults are the kit's own fonts, no logo, the UI story style, a plain follow at the end of each video, no usual posting times, and no paid tools. Say "continue setup" whenever you want to go through one of those properly, or ask for the one thing you want to change.
+
+## Full setup, step by step
 
 Your agent asks one question at a time and waits for the answer. When a step ends, it tells you in a few lines what it saved.
 
@@ -67,7 +81,7 @@ You can run it yourself at any time. It changes nothing:
 python3 bin/doctor.py
 ```
 
-Each row of the table says `ok`, `missing` or `warn`. A missing row names something the kit needs, with the command that fixes it, or a sentence when no command can. A warn row is worth a look and does not stop you: low disk space (under 20 GB), the HDR tone mapping row, and the rows marked "Not checked inside Codex's sandbox". Fix the missing rows in the order shown, because later ones depend on earlier ones, then run it again. Setup goes on once no row says missing. Under the table, one line names the optional keys that are not set yet. `python3 bin/doctor.py --json` prints the rows as JSON, and only the rows.
+Each row of the table says `ok`, `missing` or `warn`. A missing row names something the kit needs, with the command that fixes it, or a sentence when no command can. A warn row is worth a look and does not stop you: low disk space (under 20 GB), the HDR tone mapping row, and the rows marked "Not checked inside Codex's sandbox". Fix the missing rows in the order shown, because later ones depend on earlier ones, then run it again. Setup goes on once no row says missing. Under the table, one line names the optional keys that are not set yet. The lines after it say where to get each one. `python3 bin/doctor.py --json` prints the rows as JSON, and only the rows.
 
 Codex usually runs commands in a sandbox. HyperFrames and Chromium cannot start there, and a read-only sandbox stops the Python 3.11 check as well, so those rows say "Not checked inside Codex's sandbox". That says nothing about your Mac. To settle them, say yes when Codex asks to run the check outside the sandbox, or run `python3 bin/doctor.py` in Terminal yourself.
 
@@ -93,17 +107,19 @@ The matting model is not in the table. Its weights download the first time a vid
 
 Every key is optional, and each has a free way round it. Costs change, so the Costs section of the README has the current numbers.
 
-| Key | What it unlocks | Without it |
-|---|---|---|
-| `APIFY_TOKEN` | Researching Instagram and TikTok creators | Research uses YouTube creators and links you paste. |
-| `OPENAI_API_KEY` or `GEMINI_API_KEY` | Drawing the mini me character with an image model (a signed-in Codex CLI works too) | The kit prints prompts that you paste into ChatGPT or Gemini. |
-| `ELEVENLABS_API_KEY` | A stock or cloned ElevenLabs voice for mini me. ElevenLabs' free plan includes no commercial licence, so the videos you post need a paid plan. | You record the voice-over on your phone. |
-| `ZERNIO_API_KEY` | Scheduling posts on six platforms | You post the MP4 by hand, with the captions from a file the kit writes. |
+When you want one, ask your agent ("get me an Apify key"). It opens the sign-up page, you make the account, and it tells you where the key is. `python3 -m kit.links` lists every page. The Apify and Zernio links are referral links. If you sign up through one, the kit's author may earn a commission, and you pay nothing extra.
+
+| Key | Sign up | What it unlocks | Without it |
+|---|---|---|---|
+| `APIFY_TOKEN` | [Apify](https://www.apify.com?fpr=8tekah) | Researching Instagram and TikTok creators | Research uses YouTube creators and links you paste. |
+| `OPENAI_API_KEY` or `GEMINI_API_KEY` | [OpenAI](https://platform.openai.com/api-keys) or [Gemini](https://aistudio.google.com/apikey) | Drawing the mini me character with an image model (a signed-in Codex CLI works too) | The kit prints prompts that you paste into ChatGPT or Gemini. |
+| `ELEVENLABS_API_KEY` | [ElevenLabs](https://elevenlabs.io) | A stock or cloned ElevenLabs voice for mini me. ElevenLabs' free plan includes no commercial licence, so the videos you post need a paid plan. | You record the voice-over on your phone. |
+| `ZERNIO_API_KEY` | [Zernio](https://zernio.link/richard-eve) | Scheduling posts on six platforms | You post the MP4 by hand, with the captions from a file the kit writes. |
 
 Keys live in one file, `.env` in this folder, and the kit reads them from there and nowhere else. A key set in your shell is not used, and the machine check says so when it finds one. Git ignores `.env`, and it never leaves your Mac. Create it and fill it in yourself:
 
 1. Run `cp -n .env.example .env`.
-2. Open `.env` in any text editor.
+2. Open it in TextEdit with `open -e .env`. Finder hides the file, because its name starts with a dot.
 3. Paste each key after its `=` and save.
 
 Do not paste a key into the chat. The machine check names the optional keys that are not set yet and never shows a value.
@@ -118,3 +134,7 @@ Apart from the tools the machine check installs, everything setup writes lives i
 - To change one thing later, such as a colour or a handle, tell your agent.
 - To make the test clips again, for instance once your mini me character is built, ask for them.
 - To start over, delete `me/.onboarding.json`. Your other files stay.
+
+## If you would rather have help
+
+The person who built this kit does consulting: setting it up with you, or customising the pipeline for your business. Start at [theaotp.com](https://theaotp.com). The Instagram and LinkedIn links there are the way to get in touch.

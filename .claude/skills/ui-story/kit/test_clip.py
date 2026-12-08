@@ -141,8 +141,7 @@ def speak(line: str, out: Path, rate: int) -> Path:
         raise KitError(NO_SAY)
     aiff = out.with_suffix(".aiff")
     for voice in (SAMPLE_VOICE, None):
-        command = ["say", *(["-v", voice] if voice else []), "-r", str(rate), "-o", str(aiff), line]
-        if subprocess.run(command, capture_output=True).returncode == 0:
+        if media.say(*(["-v", voice] if voice else []), "-r", str(rate), "-o", str(aiff), line).returncode == 0:
             break
     else:
         raise KitError("The say command could not read the sample line. Check Spoken Content in System Settings, or film a test take.")

@@ -337,3 +337,65 @@ def test_probe_reads_duration_and_size(tmp_path):
     assert info.fps == pytest.approx(30)
     assert info.duration == pytest.approx(1.0, abs=0.05)
     assert info.has_audio is False
+
+
+# --- the Mac's voice ----------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def fake_say(monkeypatch):
+    """Stands in for the say command: it freezes for its first `freezes` calls, then ends. Returns the calls so far."""
+
+    def install(freezes: int, status: int = 0):
+        calls = []
+
+        def run(command, *, timeout, **_):
+            calls.append(command)
+            assert command[0] == "say" and timeout == media.SAY_SECONDS
+            if len(calls) <= freezes:
+                raise subprocess.TimeoutExpired(command, timeout)
+            return subprocess.CompletedProcess(command, status, "said\n", "")
+
+        monkeypatch.setattr(media.subprocess, "run", run)
+        return calls
+
+    return install
+
+
+def test_a_say_command_that_freezes_once_is_started_again(fake_say):
+    calls = fake_say(freezes=1)
+    done = media.say("-o", "out.aiff", "hello")
+    assert done.returncode == 0 and done.stdout == "said\n"
+    assert calls == [["say", "-o", "out.aiff", "hello"]] * 2
+
+
+def test_a_say_command_that_keeps_freezing_stops_with_a_way_forward(fake_say):
+    calls = fake_say(freezes=9)
+    with pytest.raises(KitError) as caught:
+        media.say("-o", "out.aiff", "hello")
+    assert len(calls) == 2, "it gives up instead of waiting for ever"
+    assert "restart" in str(caught.value).lower() and "record" in str(caught.value).lower()
+
+
+def test_a_say_command_that_fails_is_handed_back_and_not_run_again(fake_say):
+    calls = fake_say(freezes=0, status=3)
+    assert media.say("hello").returncode == 3 and len(calls) == 1
+
+
+def test_a_program_that_really_freezes_is_stopped(tmp_path, monkeypatch):
+    frozen = tmp_path / "say"
+    frozen.write_text("#!/bin/sh\nexec sleep 300\n")
+    frozen.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(media, "SAY_SECONDS", 0.5)
+    started = time.monotonic()
+    with pytest.raises(KitError):
+        media.say("hello")
+    assert time.monotonic() - started < 120, "a busy machine may be slow, but it never waits for the program to end"
+
+
+def test_only_media_starts_the_say_command():
+    """Every other caller goes through media.say, so none of them can wait for ever on a frozen voice."""
+    sources = [*(ROOT / "kit").rglob("*.py"), *(ROOT / "bin").rglob("*.py"), *(ROOT / ".claude/skills").rglob("*.py")]
+    direct = [str(p.relative_to(ROOT)) for p in sources if '["say"' in p.read_text(encoding="utf-8")]
+    assert direct == ["kit/media.py"]

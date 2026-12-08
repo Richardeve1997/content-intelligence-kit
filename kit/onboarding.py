@@ -563,6 +563,8 @@ def preview(look: Mapping[str, Any] | None = None, *, name: str | None = None) -
     """Write me/brand/preview.html, a card showing the look, and return its path and the readability warnings.
 
     `look` is {"colours": {...}, "fonts": {...}, "logo": path or None}. Without it the saved look is used.
+    The card shows `name`, or a "name" beside the colours (quick setup previews before any name is saved), or
+    the saved name.
     The page holds its own copy of the tokens, so it needs nothing else and writes nothing else.
     """
     me = config.me_dir()
@@ -571,7 +573,7 @@ def preview(look: Mapping[str, Any] | None = None, *, name: str | None = None) -
         look = {key: state.answers[key] for key in ("colours", "fonts", "logo") if key in state.answers}
     if not isinstance(look, Mapping):
         raise ValueError("The look must be one group of answers with colours, fonts and a logo.")
-    shown = name if name is not None else state.answers.get("name")
+    shown = name if name is not None else look.get("name") or state.answers.get("name")
     shown = shown.strip() if isinstance(shown, str) and shown.strip() else "Your name"
 
     data = {key: value for key, value in _example_profile().items() if key not in ("colours", "fonts", "logo")}

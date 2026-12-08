@@ -590,7 +590,7 @@ def from_elevenlabs(text: str, slug: str, voice_id: str | None = None, *, voice:
 
 
 def _say_voice() -> str:
-    listing = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
+    listing = media.say("-v", "?").stdout
     voices = []
     for line in listing.splitlines():
         found = re.match(r"^(.+?)\s+([a-z]{2}_[A-Z]{2,3})\s+#", line)
@@ -626,7 +626,9 @@ def from_say(text: str, slug: str, *, voice: str | None = None, wpm: float = SCR
         (work / "text.txt").write_text(text, encoding="utf-8")
         raw = work / "say.aiff"
         rate = int(wpm * 1.05)  # pauses do not scale with the rate, so ask for a little more than the target
-        _run(["say", "-v", voice, "-r", str(rate), "-o", str(raw), "-f", str(work / "text.txt")], "make the scratch voice")
+        done = media.say("-v", voice, "-r", str(rate), "-o", str(raw), "-f", str(work / "text.txt"))
+        if done.returncode != 0:
+            raise KitError(f"The Mac's say command could not make the scratch voice. What it said:\n{done.stderr.strip()[-400:]}")
         return _make(raw, slug, clean=False, tighten=True, tempo=1.0,
                      meta={"source": "say", "voice": voice, "rate": rate})
     finally:

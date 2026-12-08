@@ -17,7 +17,7 @@ The creator picked an image tool during setup (`image_provider` in `me/profile.j
 
 - `manual`, the default and free: the kit writes each prompt to a file. They paste it into ChatGPT or Gemini, attach the pictures it lists, and save the picture they get back into `me/character/inbox/`.
 - `codex`: a signed-in Codex CLI draws each picture with its image tool, on their ChatGPT plan. If Codex answers that the model is not supported on their plan, set `CODEX_IMAGE_MODEL` in `.env` to a model their Codex offers, or to `default` to use the model their own Codex settings name.
-- `openai` or `gemini`: the provider's image API, with `OPENAI_API_KEY` or `GEMINI_API_KEY` in `.env`. Each picture is billed by the provider.
+- `openai` or `gemini`: the provider's image API, with `OPENAI_API_KEY` or `GEMINI_API_KEY` in `.env` (`python3 -m kit.links openai` or `gemini` shows where the key is made). Each picture is billed by the provider.
 
 ## Steps
 

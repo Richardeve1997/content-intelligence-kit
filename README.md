@@ -6,6 +6,8 @@ The kit is a set of skills for Claude Code and Codex that research, plan, edit, 
 
 The first conversation sets the kit up for you. It checks your Mac, learns your brand, your voice, your audience and the creators you want to learn from, and ends with a short test clip in your colours. Everything it learns about you lives in your own folder, `me/`, which kit updates never touch.
 
+Want it set up with you, or customised for your business? I do that as consulting. See [Work with me](#work-with-me).
+
 ### See it in a talk
 
 I demoed the whole system at a Claude community event in October 2026: research in Cowork, then a raw take edited in Claude Code. The slides are online, with both demo recordings: [Building relationships and trust at scale](https://claude.ai/artifact/CDrEfMsbDZcJV2d8zSCEYL). The talk shows my own setup, which does more than this kit (see [Not included](#not-included)).
@@ -73,7 +75,7 @@ Version 1 leaves out:
 - At least 20 GB of free disk space. Setup downloads a few gigabytes of tools, and renders need room while they run. The machine check warns below 20 GB and stops below 5 GB.
 - Claude Code on a Claude Max plan for the two video styles, because a UI story edit or a mini me build is one long agent run. Codex works too. It was tested on ChatGPT Pro at US$100 a month (October 2026).
 - An internet connection during setup.
-- Optional keys for Apify, an image model, ElevenLabs and Zernio. Each tool has a free way round it, and [Costs](#costs) lists rough prices.
+- Optional keys for Apify, an image model, ElevenLabs and Zernio. Each tool has a free way round it, and [Costs](#costs) has the sign-up links and rough prices.
 
 Setup takes care of the rest and asks before each install: Homebrew, ffmpeg, uv with Python 3.11, Node 22 or newer, HyperFrames with `npm ci`, Chromium, GSAP, and the Python tools, which include speech to text and yt-dlp. The matting model downloads the first time a video needs it. Run `python3 bin/doctor.py` at any time to see where your Mac stands. It changes nothing.
 
@@ -96,6 +98,18 @@ No run on a clean Mac has tested three standard Homebrew steps that setup relies
 
 Install Claude Code or Codex first, and sign in. For Claude Code, run `curl -fsSL https://claude.ai/install.sh | bash` in Terminal, as its [setup page](https://code.claude.com/docs/en/setup) shows, then open a new Terminal window, run `claude` and log in through the browser prompts. For Codex, run `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as its [CLI page](https://learn.chatgpt.com/docs/codex/cli) shows, then open a new Terminal window, run `codex` and choose Sign in with ChatGPT. Whatever you say to the kit, "set me up" included, you type into that agent, not into Terminal.
 
+### The fast way
+
+Paste this into Claude Code or Codex, in any folder. It downloads the kit and starts the quick setup:
+
+```text
+Clone https://github.com/Richardeve1997/content-intelligence-kit into my home folder and work in that folder from now on. Read its CLAUDE.md, then read .claude/skills/onboard/SKILL.md and give me the quick setup.
+```
+
+Quick setup drafts your answers from one link, such as your website or a profile, and you correct the draft. It takes about 10 minutes of your time, plus the downloads. When it is done, open the `content-intelligence-kit` folder in your agent for everything after that.
+
+### Step by step
+
 ```bash
 git clone https://github.com/Richardeve1997/content-intelligence-kit
 cd content-intelligence-kit
@@ -103,7 +117,7 @@ cd content-intelligence-kit
 
 On a new Mac, `git clone` first asks to install Apple's command line developer tools. Say yes, and run both commands again once they are installed.
 
-Open the folder in Claude Code or Codex by running `claude` or `codex` inside it, then say "set me up". Setup is one conversation of 30 to 45 minutes. It asks about one thing at a time and saves after every step, so you can stop and pick it up later. [ONBOARDING.md](ONBOARDING.md) walks through each step.
+Open the folder in Claude Code or Codex by running `claude` or `codex` inside it, then say "set me up". You choose between the quick setup and the full one, a conversation of 30 to 45 minutes that asks about one thing at a time. Both save after every step, so you can stop and pick it up later. [ONBOARDING.md](ONBOARDING.md) walks through each step.
 
 ### Clone it, don't fork it
 
@@ -111,14 +125,16 @@ GitHub keeps a fork of a public repository public, and you cannot make it privat
 
 ## Costs
 
-Apart from your Claude or ChatGPT plan, every paid tool is optional, and each has a free way round it. Keys go in `.env`, which git ignores. The prices below come from each provider's pricing page on 28 October 2026. They change, so check them before you sign up.
+Apart from your Claude or ChatGPT plan, every paid tool is optional, and each has a free way round it. Keys go in `.env`, which git ignores. During setup your agent opens each sign-up page you want and tells you where the key is. `python3 -m kit.links` lists the same pages. The prices below come from each provider's pricing page. They change, so check them before you sign up.
 
-| Tool | What the kit uses it for | Rough cost (28 October 2026) | Without it |
+The Apify and Zernio links are referral links. If you sign up through one, I may earn a commission, and you pay nothing extra.
+
+| Tool | What the kit uses it for | Rough cost (8 December 2026) | Without it |
 | --- | --- | --- | --- |
-| Apify (`APIFY_TOKEN`) | research on Instagram and TikTok creators | a free plan with US$5 of usage a month, on which the official Instagram scraper costs about US$2.70 per 1,000 results. The kit caps each research run at US$0.25 for Instagram and US$0.50 for TikTok, and you can raise the caps. | YouTube creators through yt-dlp, and links you paste |
-| An image model (`OPENAI_API_KEY`, `GEMINI_API_KEY` or a signed-in Codex CLI) | drawing your mini me character and its poses | priced per image by OpenAI or Google, while a signed-in Codex CLI uses your ChatGPT plan. A character takes 9 images, plus one for each redraw. | the kit prints the prompts, you paste them into ChatGPT or Gemini, and you save the pictures into a folder |
-| ElevenLabs (`ELEVENLABS_API_KEY`) | a stock or cloned voice for mini me | instant voice cloning starts on the Starter plan, about US$5 to 6 a month. ElevenLabs' free plan includes no commercial licence, so the videos you post need a paid plan. | record the voice-over on your phone |
-| Zernio (`ZERNIO_API_KEY`) | scheduling posts on six platforms, and your own results as a research input | priced per connected account: the first 2 are free, then US$6 a month each for accounts 3 to 10, so all six platforms come to about US$24 a month | post the MP4 by hand, with the caption file the kit writes |
+| [Apify](https://www.apify.com?fpr=8tekah) (`APIFY_TOKEN`) | research on Instagram and TikTok creators | a free plan with US$5 of usage a month and no card, on which the official Instagram scraper costs about US$2.70 per 1,000 results. The kit caps each research run at US$0.25 for Instagram and US$0.50 for TikTok, and you can raise the caps. | YouTube creators through yt-dlp, and links you paste |
+| An image model: [OpenAI](https://platform.openai.com/api-keys) (`OPENAI_API_KEY`), [Gemini](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`) or a signed-in Codex CLI | drawing your mini me character and its poses | priced per image by OpenAI or Google, while a signed-in Codex CLI uses your ChatGPT plan. A character takes 9 images, plus one for each redraw. | the kit prints the prompts, you paste them into ChatGPT or Gemini, and you save the pictures into a folder |
+| ElevenLabs, from [elevenlabs.io](https://elevenlabs.io) (`ELEVENLABS_API_KEY`) | a stock or cloned voice for mini me | instant voice cloning starts on the Starter plan: US$1 for the first month, then US$6 a month. ElevenLabs' free plan includes no commercial licence, so the videos you post need a paid plan. | record the voice-over on your phone |
+| [Zernio](https://zernio.link/richard-eve) (`ZERNIO_API_KEY`) | scheduling posts on six platforms, and your own results as a research input | priced per connected account: the first 2 are free with no card, then US$6 a month each for accounts 3 to 10, so all six platforms come to about US$24 a month. Posts to X are paid for separately, from a prepaid balance, and connecting X needs a card. | post the MP4 by hand, with the caption file the kit writes |
 
 ## Codex
 
@@ -144,3 +160,9 @@ Pull requests are turned off for this repository, because the kit has one mainta
 Built by Richard Eve ([@artofthepossible.ai](https://www.instagram.com/artofthepossible.ai/)).
 
 The kit is released under the MIT licence, in `LICENSE`. The fonts, tools and models it uses come from other projects under their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Work with me
+
+The kit is free, and you can run all of it yourself. If you would rather have help, I do consulting. I can set it up with you, or customise the pipeline for your business.
+
+Start at [theaotp.com](https://theaotp.com). My Instagram and LinkedIn are linked there, so send me a message on either one and tell me what your business does and what you want the pipeline to do.
