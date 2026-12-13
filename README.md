@@ -127,7 +127,7 @@ GitHub keeps a fork of a public repository public, and you cannot make it privat
 
 Apart from your Claude or ChatGPT plan, every paid tool is optional, and each has a free way round it. Keys go in `.env`, which git ignores. During setup your agent opens each sign-up page you want and tells you where the key is. `python3 -m kit.links` lists the same pages. The prices below come from each provider's pricing page. They change, so check them before you sign up.
 
-The Apify and Zernio links are referral links. If you sign up through one, I may earn a commission, and you pay nothing extra.
+The Apify, Zernio and Runpod links are referral links. If you sign up through one, I may earn a commission, and you pay nothing extra.
 
 | Tool | What the kit uses it for | Rough cost (8 December 2026) | Without it |
 | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ The Apify and Zernio links are referral links. If you sign up through one, I may
 | An image model: [OpenAI](https://platform.openai.com/api-keys) (`OPENAI_API_KEY`), [Gemini](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`) or a signed-in Codex CLI | drawing your mini me character and its poses | priced per image by OpenAI or Google, while a signed-in Codex CLI uses your ChatGPT plan. A character takes 9 images, plus one for each redraw. | the kit prints the prompts, you paste them into ChatGPT or Gemini, and you save the pictures into a folder |
 | ElevenLabs, from [elevenlabs.io](https://elevenlabs.io) (`ELEVENLABS_API_KEY`) | a stock or cloned voice for mini me | instant voice cloning starts on the Starter plan: US$1 for the first month, then US$6 a month. ElevenLabs' free plan includes no commercial licence, so the videos you post need a paid plan. | record the voice-over on your phone |
 | [Zernio](https://zernio.link/richard-eve) (`ZERNIO_API_KEY`) | scheduling posts on six platforms, and your own results as a research input | priced per connected account: the first 2 are free with no card, then US$6 a month each for accounts 3 to 10, so all six platforms come to about US$24 a month. Posts to X are paid for separately, from a prepaid balance, and connecting X needs a card. | post the MP4 by hand, with the caption file the kit writes |
+| [Runpod](https://runpod.io?ref=cj875oyg) (optional, no key) | renting a GPU by the hour when your own computer is too slow or too full for transcription, matting and renders. The kit does not set this up for you: you start a Pod, run the step there and copy the files back. | on 13 December 2026 an RTX 4090 cost about US$0.34 an hour on Community Cloud or US$0.89 on Secure Cloud. A Pod is billed while it runs, so delete it when you are done. | run every step on your own computer, which is what the kit does by default |
 
 ## Codex
 
